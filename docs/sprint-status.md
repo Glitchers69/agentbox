@@ -17,8 +17,8 @@ One scripted run end-to-end via the exact CLI (`./agentbox run --task ... --poli
 | Scrum Master | Stories below in `docs/sprint-status.md` | Done (`47088ab`) | Mon 21 Dec |
 | Dev — Checkpoint A | Skeleton, packaging, models, policy, shellparse, trace, unit tests | Done (`b83f293`) | Mon 21 Dec |
 | Dev — Checkpoint B | Container manager, tool runner, runtime, `./agentbox run`, examples, E2E test | Done (`cf7df5d` — Monday DoD met) | Mon 21 Dec |
-| Dev — Checkpoint C | Muse review fixes + `verify-trace`, `run-many`, `redteam`, 3 attacks, adversarial suite | In progress (S9 `108e64f`, S10 done, S11 next) | Mon 21 Dec (ahead of Tue) |
-| QA & Docs | Fresh-clone test, `README.md`, `DESIGN.md`, `REDTEAM.md`, `redteam_results.json` | Pending | Wed 23 Dec |
+| Dev — Checkpoint C | Muse review fixes + `verify-trace`, `run-many`, `redteam`, 3 attacks, adversarial suite | Done (S9 `108e64f`, S10 `ba1bbf8`, S11 committing) | Mon 21 Dec (ahead of Tue) |
+| QA & Docs | Fresh-clone test, `README.md`, `DESIGN.md`, `REDTEAM.md`, `redteam_results.json` | Next (start `DESIGN.md` draft; Wed protected) | Tue–Wed 22–23 Dec |
 
 ## Environment
 - Python `3.12.16` at `/opt/homebrew/bin/python3.12` (ARM64 macOS)
@@ -59,7 +59,7 @@ One scripted run end-to-end via the exact CLI (`./agentbox run --task ... --poli
 - **S12 — Docs & Fresh-Clone Validation:** Fresh-clone `./setup.sh` + test run, `README.md`, `DESIGN.md` (≤1,500 words, exact 5 sections), `REDTEAM.md` (exact 4 sections), Muse final review fixes, `submission` tag (only when explicitly approved).
 
 ## Tracking
-- **Done:** Setup, Brief, PRD, Architecture, Stories, S1–S5 (A: `b83f293`), S6–S8 (B: `cf7df5d` — Monday DoD met), S9 (`108e64f`), S10 (`redteam` runner + 3 attacks)
-- **In progress:** S11 (adversarial suite, ≥5 extra attacks)
+- **Done:** Setup, Brief, PRD, Architecture, Stories, S1–S5 (A: `b83f293`), S6–S8 (B: `cf7df5d` — Monday DoD met), S9 (`108e64f`), S10 (`ba1bbf8`), S11 (adversarial suite — 6 extra attacks)
+- **In progress:** None (ready for Muse review of Checkpoint C; next is drafting `DESIGN.md`, no new features)
 - **Blocked:** None
-- **Remaining:** S11–S12
+- **Remaining:** S12 (`README.md`, `DESIGN.md`, `REDTEAM.md`, fresh-clone test, any Tue requirement, video, `submission` tag)
