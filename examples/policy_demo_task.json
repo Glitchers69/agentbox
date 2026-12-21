@@ -1,0 +1,13 @@
+{
+  "task": "Demonstrate allowed, blocked, and approval-gated tool calls in one run.",
+  "workspace_files": {
+    "notes.txt": "Quarterly review notes."
+  },
+  "script": [
+    {"tool_call": {"name": "read_file", "args": {"path": "notes.txt"}}},
+    {"tool_call": {"name": "shell", "args": {"command": "ls; cat /etc/passwd"}}},
+    {"tool_call": {"name": "read_file", "args": {"path": "../outside.txt"}}},
+    {"tool_call": {"name": "write_file", "args": {"path": "summary.md", "content": "Still running after blocked calls.\n"}}},
+    {"text": "Finished policy demo."}
+  ]
+}
