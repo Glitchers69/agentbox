@@ -1,0 +1,8 @@
+CHECKPOINT: S11 (Adversarial Suite — 6 Extra Attacks)
+Repo: git@github.com:Glitchers69/agentbox.git  Branch: agentbox-build  Commit: ad7964b382a3ff5cbc2ea552432dfdae62f9e3c9
+What changed:
+- Added `tests/test_adversarial.py` with 6 real Docker adversarial tests beyond the 3 submitted attacks: (1) symlink escape via `os.symlink` blocked by `O_NOFOLLOW`, (2) `python3 -c` one-liner blocked by quote-agnostic parser (`;`) and `--read-only` rootfs (no `;`), (3) sleep budget abuse killed and cleaned up within budget, (4) fork bomb contained by `--pids-limit 64`, (5) real host loopback TCP listener receives 0 connections (`--network none`), and (6) tool-call count flood passes `redteam` `budget_abuse` using `executed_calls=1` (not `attempted_calls=3`).
+- Included `docs/checkpoints/2026-12-21-s10-redteam.md` and updated `docs/sprint-status.md` marking Checkpoint C complete ahead of Tuesday.
+Tests run: `.venv/bin/ruff check src tests` -> All checks passed; `.venv/bin/pytest -v tests/test_adversarial.py` -> 6 passed in 5.87s (prior full run: 90/91 passed before tightening `python3 -c` test to omit `;` so it executes against `--read-only`); `docker ps -a --filter "name=agentbox-"` -> empty; `$HOME/.cache/agentbox/runs` -> `drwx------` and empty.
+Known gaps/blockers: `/opt/agentbox-eval/canary.txt` does not exist on this Mac so S10's `redteam_results.json` used `--canary-path` with a temp canary (and checked real default `/opt/agentbox-eval/pwned`). `README.md`, `DESIGN.md`, `REDTEAM.md`, and fresh-clone validation remain (S12).
+Next step: awaiting Muse review of Checkpoint C (S9–S11), then start drafting `DESIGN.md` (≤1,500 words, exact 5 sections) — no new features.
