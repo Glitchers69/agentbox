@@ -18,7 +18,7 @@ One scripted run end-to-end via the exact CLI (`./agentbox run --task ... --poli
 | Dev — Checkpoint A | Skeleton, packaging, models, policy, shellparse, trace, unit tests | Done (`b83f293`) | Mon 21 Dec |
 | Dev — Checkpoint B | Container manager, tool runner, runtime, `./agentbox run`, examples, E2E test | Done (`cf7df5d`) | Mon 21 Dec |
 | Dev — Checkpoint C | Muse B-review fixes + S9 `verify-trace`/`run-many` (`108e64f`), S10 `redteam` + 3 attacks (`ba1bbf8`), S11 adversarial suite (`ad7964b`) | Done (91/91 passed) | Mon 21 Dec |
-| QA & Docs — Checkpoint D | `README.md`, `DESIGN.md`, `REDTEAM.md`, fresh-clone test, `docs/video-script.md` | In progress | Mon–Wed 21–23 Dec |
+| QA & Docs — Checkpoint D | `README.md`, `DESIGN.md`, `REDTEAM.md`, fresh-clone test, `docs/video-script.md` | In progress (`README.md` committing; C evidence `38d2eb2`) | Mon–Wed 21–23 Dec |
 
 ## Environment
 - Python `3.12.16` at `/opt/homebrew/bin/python3.12` (ARM64 macOS)
