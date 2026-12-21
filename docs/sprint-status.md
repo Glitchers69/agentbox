@@ -14,9 +14,9 @@ One scripted run end-to-end via the exact CLI (`./agentbox run --task ... --poli
 | Analyst | `docs/brief.md` | Done (`636f0d6`) | Mon 21 Dec |
 | PM | `docs/prd.md` | Done (`636f0d6`) | Mon 21 Dec |
 | Architect | `docs/architecture.md` | Approved (`636f0d6`) | Mon 21 Dec |
-| Scrum Master | Stories below in `docs/sprint-status.md` | In progress (committing) | Mon 21 Dec |
-| Dev — Checkpoint A | Skeleton, packaging, models, policy, shellparse, trace, unit tests | Pending | Mon 21 Dec |
-| Dev — Checkpoint B | Container manager, tool runner, runtime, `./agentbox run`, examples, E2E test | Pending | Mon 21 Dec |
+| Scrum Master | Stories below in `docs/sprint-status.md` | Done (`47088ab`) | Mon 21 Dec |
+| Dev — Checkpoint A | Skeleton, packaging, models, policy, shellparse, trace, unit tests | Done (committing) | Mon 21 Dec |
+| Dev — Checkpoint B | Container manager, tool runner, runtime, `./agentbox run`, examples, E2E test | In progress | Mon 21 Dec |
 | Dev — Checkpoint C | `run-many`, `redteam`, 3 attacks, `verify-trace` CLI, adversarial tests | Pending | Tue 22 Dec |
 | QA & Docs | Fresh-clone test, `README.md`, `DESIGN.md`, `REDTEAM.md`, `redteam_results.json` | Pending | Wed 23 Dec |
 
@@ -59,7 +59,7 @@ One scripted run end-to-end via the exact CLI (`./agentbox run --task ... --poli
 - **S12 — Docs & Fresh-Clone Validation:** Fresh-clone `./setup.sh` + test run, `README.md`, `DESIGN.md` (≤1,500 words, exact 5 sections), `REDTEAM.md` (exact 4 sections), Muse final review fixes, `submission` tag (only when explicitly approved).
 
 ## Tracking
-- **Done:** Setup, Brief, PRD, Architecture
-- **In progress:** Scrum Master stories commit
+- **Done:** Setup, Brief, PRD, Architecture, Stories, S1–S5 (Checkpoint A)
+- **In progress:** S6–S8 (Checkpoint B — Monday Definition of Done)
 - **Blocked:** None
-- **Remaining:** S1–S12
+- **Remaining:** S6–S12

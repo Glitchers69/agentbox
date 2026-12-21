@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+VENV_PY="$REPO_ROOT/.venv/bin/python"
+
+# Never auto-install dependencies at runtime; fail clearly if setup was not run.
+if [[ ! -x "$VENV_PY" ]]; then
+  echo "Error: .venv not found. Run ./setup.sh first." >&2
+  exit 1
+fi
+
+export PYTHONPATH="$REPO_ROOT/src${PYTHONPATH:+:$PYTHONPATH}"
+exec "$VENV_PY" -m agentbox_cli "$@"
