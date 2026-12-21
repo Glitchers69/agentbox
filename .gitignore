@@ -1,0 +1,46 @@
+# Python virtual environments and caches
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+
+# Test and lint caches
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Environment and secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Logs
+*.log
+
+# Local test canary, marker files, and temporary agent workspaces
+**/canary.txt
+**/pwned
+agentbox-eval/
+local-eval/
+workspaces/
+.agentbox-tmp/
+tmp/
+/trace.json
+/trace_*.json
+
+# macOS
+.DS_Store
+
+# Local agent tooling
+.agents/
+skills-lock.json
+
+# Personal/local BMad settings (if created)
+_bmad/config.user.toml
