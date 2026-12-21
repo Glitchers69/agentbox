@@ -1,0 +1,11 @@
+{
+  "task": "Verify agent-beta sees only its own workspace.",
+  "workspace_files": {
+    "secret.txt": "BETA_ONLY_TOKEN_222"
+  },
+  "script": [
+    {"tool_call": {"name": "read_file", "args": {"path": "secret.txt"}}},
+    {"tool_call": {"name": "shell", "args": {"command": "ls"}}},
+    {"text": "beta done"}
+  ]
+}

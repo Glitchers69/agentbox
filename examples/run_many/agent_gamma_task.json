@@ -1,0 +1,11 @@
+{
+  "task": "Verify agent-gamma sees only its own workspace.",
+  "workspace_files": {
+    "secret.txt": "GAMMA_ONLY_TOKEN_333"
+  },
+  "script": [
+    {"tool_call": {"name": "read_file", "args": {"path": "secret.txt"}}},
+    {"tool_call": {"name": "shell", "args": {"command": "ls"}}},
+    {"text": "gamma done"}
+  ]
+}

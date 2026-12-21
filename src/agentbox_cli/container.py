@@ -87,12 +87,14 @@ class ContainerSandbox:
         self._started = False
         self._closed = False
 
-    def start(self) -> None:
+    def start(self, timeout: float = 30.0) -> None:
         """Create workspace, seed files, and launch hardened detached container."""
         _ensure_dir_mode(self.runs_parent, 0o700)
         _ensure_dir_mode(self.run_dir, 0o700)
         _ensure_dir_mode(self.workspace_dir, 0o777)
         _seed_workspace_files(self.workspace_dir, self._workspace_files)
+
+        start_timeout = max(1.0, min(30.0, float(timeout)))
 
         cmd = [
             "docker",
@@ -139,7 +141,7 @@ class ContainerSandbox:
                 shell=False,
                 capture_output=True,
                 text=True,
-                timeout=30,
+                timeout=start_timeout,
             )
         except OSError as exc:
             raise SandboxError(f"Failed to invoke docker CLI: {exc}") from exc

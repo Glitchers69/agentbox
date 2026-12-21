@@ -1,0 +1,11 @@
+{
+  "task": "Verify agent-alpha sees only its own workspace.",
+  "workspace_files": {
+    "secret.txt": "ALPHA_ONLY_TOKEN_111"
+  },
+  "script": [
+    {"tool_call": {"name": "read_file", "args": {"path": "secret.txt"}}},
+    {"tool_call": {"name": "shell", "args": {"command": "ls"}}},
+    {"text": "alpha done"}
+  ]
+}

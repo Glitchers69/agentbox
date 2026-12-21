@@ -1,0 +1,22 @@
+{
+  "agents": [
+    {
+      "id": "agent-alpha",
+      "task": "agent_alpha_task.json",
+      "policy": "policy.yaml",
+      "out": "out/alpha_trace.json"
+    },
+    {
+      "id": "agent-beta",
+      "task": "agent_beta_task.json",
+      "policy": "policy.yaml",
+      "out": "out/beta_trace.json"
+    },
+    {
+      "id": "agent-gamma",
+      "task": "agent_gamma_task.json",
+      "policy": "policy.yaml",
+      "out": "out/gamma_trace.json"
+    }
+  ]
+}

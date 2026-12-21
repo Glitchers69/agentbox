@@ -6,6 +6,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from agentbox_cli.errors import SandboxError
 from agentbox_cli.models import (
     Budget,
     ModelTurn,
@@ -21,18 +22,28 @@ from agentbox_cli.trace import verify_trace_dict
 
 
 class FakeSandbox:
-    def __init__(self, result: ToolResult | None = None, ws_bytes: int = 0) -> None:
+    def __init__(
+        self,
+        result: ToolResult | None = None,
+        ws_bytes: int = 0,
+        raise_on_exec: SandboxError | None = None,
+    ) -> None:
         self.started = False
+        self.start_timeout: float | None = None
         self.closed = False
         self.calls: list[tuple[str, dict[str, Any]]] = []
         self._result = result or ToolResult(ok=True, output="ok")
         self._ws_bytes = ws_bytes
+        self._raise_on_exec = raise_on_exec
 
-    def start(self) -> None:
+    def start(self, timeout: float = 30.0) -> None:
         self.started = True
+        self.start_timeout = timeout
 
     def exec_tool(self, tool: str, args: dict[str, Any], timeout: float) -> ToolResult:
         _ = timeout
+        if self._raise_on_exec is not None:
+            raise self._raise_on_exec
         self.calls.append((tool, args))
         return self._result
 
@@ -73,6 +84,11 @@ def test_budget_tracks_attempted_and_executed_calls_separately() -> None:
     assert doc["executed_calls"] == 1
     assert len(fake.calls) == 1
     assert fake.closed is True
+    # Every tool_call must have a matching tool_result (including budget-exceeded call).
+    step_types = [s["type"] for s in doc["steps"]]
+    assert step_types.count("tool_call") == step_types.count("tool_result") == 3
+    assert doc["steps"][-1]["type"] == "tool_result"
+    assert "budget exceeded" in doc["steps"][-1]["result"]
     assert verify_trace_dict(doc) > 0
 
 
@@ -127,3 +143,35 @@ def test_workspace_disk_cap_stops_run() -> None:
     assert doc["steps"][-1]["type"] == "error"
     assert "workspace disk size" in doc["steps"][-1]["message"]
     assert verify_trace_dict(doc) == len(doc["steps"])
+
+
+def test_sandbox_error_preserves_partial_trace_and_executed_calls() -> None:
+    fake = FakeSandbox(raise_on_exec=SandboxError("docker exec vanished"))
+    task = Task(
+        task="Mid-run failure",
+        workspace_files={},
+        script=[
+            ModelTurn(text="before call"),
+            ModelTurn(tool_call=ToolCall("read_file", {"path": "a.txt"})),
+        ],
+    )
+    rec = run_agent(task=task, policy=_policy(max_calls=5), sandbox_factory=lambda *_: fake)
+    doc = rec.to_dict()
+    assert doc["status"] == "error"
+    assert doc["attempted_calls"] == 1
+    assert doc["executed_calls"] == 0
+    step_types = [s["type"] for s in doc["steps"]]
+    assert step_types == ["llm", "tool_call", "policy_decision", "error"]
+    assert "docker exec vanished" in doc["steps"][-1]["message"]
+    assert fake.closed is True
+    assert verify_trace_dict(doc) == len(doc["steps"])
+
+
+def test_startup_timeout_bounded_by_max_seconds() -> None:
+    fake = FakeSandbox()
+    task = Task(task="Short run", workspace_files={}, script=[])
+    run_agent(task=task, policy=_policy(max_seconds=2.0), sandbox_factory=lambda *_: fake)
+    assert fake.start_timeout == 7.0
+    fake_long = FakeSandbox()
+    run_agent(task=task, policy=_policy(max_seconds=120.0), sandbox_factory=lambda *_: fake_long)
+    assert fake_long.start_timeout == 30.0

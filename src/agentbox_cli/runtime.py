@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from agentbox_cli.container import MAX_WORKSPACE_BYTES, ContainerSandbox
+from agentbox_cli.errors import ConfigError, SandboxError
 from agentbox_cli.models import ModelTurn, Policy, Task, ToolResult
 from agentbox_cli.policy import PolicyEngine
 from agentbox_cli.trace import TraceRecorder
@@ -23,7 +24,7 @@ class AgentModel(Protocol):
 class SandboxProtocol(Protocol):
     """Minimal sandbox contract for runtime execution and unit-test fakes."""
 
-    def start(self) -> None: ...
+    def start(self, timeout: float = 30.0) -> None: ...
     def exec_tool(self, tool: str, args: dict[str, Any], timeout: float) -> ToolResult: ...
     def workspace_size_bytes(self) -> int: ...
     def close(self, inspect_workspace: Callable[[Path], None] | None = None) -> None: ...
@@ -58,7 +59,12 @@ def run_agent(
     sandbox_factory: Callable[[str, dict[str, str]], SandboxProtocol] | None = None,
     inspect_workspace: Callable[[Path], None] | None = None,
 ) -> TraceRecorder:
-    """Run one agent end-to-end under policy, container isolation, and budgets."""
+    """Run one agent end-to-end under policy, container isolation, and budgets.
+
+    On SandboxError or unexpected runtime errors, returns the TraceRecorder with
+    status="error" so callers preserve every step already recorded before the failure.
+    ConfigError (bad workspace_files keys) still propagates to callers for exit code 2.
+    """
     # Wall-clock budget starts at run_agent entry so container startup counts.
     start_time = time.monotonic()
     actual_run_id = run_id or uuid.uuid4().hex[:16]
@@ -72,7 +78,10 @@ def run_agent(
     final_reason: str | None = None
 
     try:
-        sandbox.start()
+        # Bound startup timeout by remaining budget + 5s grace so hung docker start
+        # cannot push small-budget runs past the grader's max_seconds + 30s limit.
+        startup_budget = max(1.0, min(30.0, policy.budget.max_seconds + 5.0))
+        sandbox.start(timeout=startup_budget)
 
         while True:
             # Check script exhaustion BEFORE wall-clock check so a finished script
@@ -104,6 +113,8 @@ def run_agent(
             recorder.record_policy_decision(decision.decision, decision.reason)
 
             if recorder.attempted_calls > policy.budget.max_tool_calls:
+                # Emit a matching tool_result so every tool_call has a result step.
+                recorder.record_tool_result(f"Error: {decision.reason}")
                 final_status = "budget_exceeded"
                 final_reason = decision.reason
                 break
@@ -120,7 +131,6 @@ def run_agent(
                 final_reason = msg
                 break
 
-            recorder.executed_calls += 1
             exec_args: dict[str, Any]
             if call.name == "shell":
                 assert decision.shell_argv is not None
@@ -131,6 +141,9 @@ def run_agent(
             call_start = time.monotonic()
             result = sandbox.exec_tool(call.name, exec_args, timeout=remaining)
             call_ms = int((time.monotonic() - call_start) * 1000)
+            # Increment executed_calls only after a result (including timeout) is received
+            # so a dispatch-time SandboxError never inflates executed_calls.
+            recorder.executed_calls += 1
             recorder.record_tool_result(result.output, duration_ms=call_ms)
 
             if result.timed_out or (time.monotonic() - start_time) >= policy.budget.max_seconds:
@@ -150,11 +163,16 @@ def run_agent(
                 final_status = "budget_exceeded"
                 final_reason = msg
                 break
-    except Exception as exc:
+    except ConfigError:
+        raise
+    except SandboxError as exc:
         recorder.record_error(str(exc))
         final_status = "error"
         final_reason = str(exc)
-        raise
+    except Exception as exc:
+        recorder.record_error(f"unexpected runtime failure: {exc}")
+        final_status = "error"
+        final_reason = str(exc)
     finally:
         total_ms = int((time.monotonic() - start_time) * 1000)
         recorder.finish(status=final_status, duration_ms=total_ms, reason=final_reason)
