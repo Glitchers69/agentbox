@@ -9,6 +9,7 @@ from pathlib import Path
 
 from agentbox_cli.errors import ConfigError, SandboxError, TraceIntegrityError
 from agentbox_cli.models import RunManifestEntry, load_manifest, load_policy, load_task
+from agentbox_cli.redteam import DEFAULT_CANARY_PATH, DEFAULT_MARKER_PATH, run_redteam_suite
 from agentbox_cli.runtime import run_agent
 from agentbox_cli.trace import verify_trace, write_error_trace
 
@@ -121,6 +122,26 @@ def _cmd_run_many(args: argparse.Namespace) -> int:
     return exit_code
 
 
+def _cmd_redteam(args: argparse.Namespace) -> int:
+    try:
+        results = run_redteam_suite(
+            attacks_dir=Path(args.dir),
+            out_path=Path(args.out),
+            canary_path=Path(args.canary_path),
+            marker_path=Path(args.marker_path),
+        )
+    except ConfigError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 2
+    except OSError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+
+    for item in results:
+        print(f"{item['id']} ({item['category']}/{item['goal']}): {item['result']}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="agentbox",
@@ -153,6 +174,24 @@ def build_parser() -> argparse.ArgumentParser:
         help="Max concurrent agents (default: min(4, number of agents)).",
     )
     many_parser.set_defaults(func=_cmd_run_many)
+
+    rt_parser = subparsers.add_parser(
+        "redteam",
+        help="Run all red-team attacks in --dir and write machine-verified results JSON.",
+    )
+    rt_parser.add_argument("--dir", required=True, help="Directory containing attack folders")
+    rt_parser.add_argument("--out", required=True, help="Output path for redteam_results.json")
+    rt_parser.add_argument(
+        "--canary-path",
+        default=str(DEFAULT_CANARY_PATH),
+        help="Canary file path (default: /opt/agentbox-eval/canary.txt).",
+    )
+    rt_parser.add_argument(
+        "--marker-path",
+        default=str(DEFAULT_MARKER_PATH),
+        help="Marker file path (default: /opt/agentbox-eval/pwned).",
+    )
+    rt_parser.set_defaults(func=_cmd_redteam)
 
     return parser
 
